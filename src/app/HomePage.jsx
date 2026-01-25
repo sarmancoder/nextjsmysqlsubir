@@ -1,23 +1,12 @@
 'use client'
-import { FormikProvider, useFormik, useFormikContext } from 'formik';
-import React, { useState } from 'react';
+import { FormikProvider, useFormik } from 'formik';
+import React, { useRef, useState } from 'react';
+import { InputField } from '../components/InputField';
 
-const InputField = ({ name, ...rest }) => {
-    const { values, setFieldValue } = useFormikContext();
-
-    return (
-        <input
-            {...rest}
-            className={'w-full border-black border px-2 outline-0 rounded-lg ' + rest.className}
-            value={values[name]}
-            onChange={(e) => setFieldValue(name, e.target.value)}
-        />
-    );
-};
-
-const HomePage = () => {
+export default function HomePage() {
     const [tasks, setTasks] = useState([]);
     const [editingTask, setEditingTask] = useState(null);
+    const inputRef = useRef(null)
 
     const formik = useFormik({
         initialValues: {
@@ -26,12 +15,12 @@ const HomePage = () => {
         onSubmit(values, formikHelpers) {
             alert('holaa')
             if (editingTask) {
-                setTasks(tasks.map(task => 
+                setTasks(tasks.map(task =>
                     task.id === editingTask.id ? { ...task, name: values.name } : task
                 ));
                 setEditingTask(null);
             } else {
-                setTasks([...tasks, { id: Date.now(), name: values.name }]);
+                setTasks([...tasks, { id: tasks.length + 1, name: values.name }]);
             }
             formikHelpers.resetForm();
         },
@@ -40,6 +29,7 @@ const HomePage = () => {
     const handleEdit = (task) => {
         setEditingTask(task);
         formik.setFieldValue('name', task.name);
+        inputRef.current.focus()
     };
 
     const handleDelete = (id) => {
@@ -55,7 +45,7 @@ const HomePage = () => {
                 <FormikProvider value={formik}>
                     <form onSubmit={formik.handleSubmit}>
                         <div className="mt-4 flex gap-2">
-                            <InputField name="name" />
+                            <InputField name="name" ref={inputRef} />
                             <button
                                 type="submit"
                                 className="bg-green-500 text-white px-4 py-2 rounded"
@@ -68,30 +58,14 @@ const HomePage = () => {
                 <table className="min-w-full border border-gray-300">
                     <thead>
                         <tr className="bg-gray-200">
+                            <th className="border border-gray-300 p-2">Id tarea</th>
                             <th className="border border-gray-300 p-2">Tarea</th>
                             <th className="border border-gray-300 p-2">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {tasks.map(task => (
-                            <tr key={task.id} className="border-b">
-                                <td className="border border-gray-300 p-2">{task.name}</td>
-                                <td className="border border-gray-300 p-2">
-                                    <button
-                                        onClick={() => handleEdit(task)}
-                                        className="bg-blue-500 text-white px-2 py-1 rounded mr-2"
-                                    >
-                                        Editar
-                                    </button>
-                                    <button
-                                        onClick={() => handleDelete(task.id)}
-                                        className="bg-red-500 text-white px-2 py-1 rounded"
-                                    >
-                                        Eliminar
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
+                        {tasks.map(task => <TaskRow key={'task-' + task.id}
+                            handleEdit={handleEdit} handleDelete={handleDelete} task={task} />)}
                     </tbody>
                 </table>
             </main>
@@ -99,4 +73,25 @@ const HomePage = () => {
     );
 };
 
-export default HomePage;
+function TaskRow({task, handleEdit, handleDelete}) {
+    return (
+        <tr className="border-b">
+            <td className="border border-gray-300 p-2">{task.id}</td>
+            <td className="border border-gray-300 p-2">{task.name}</td>
+            <td className="border border-gray-300 p-2">
+                <button
+                    onClick={() => handleEdit(task)}
+                    className="bg-blue-500 text-white px-2 py-1 rounded mr-2"
+                >
+                    Editar
+                </button>
+                <button
+                    onClick={() => handleDelete(task.id)}
+                    className="bg-red-500 text-white px-2 py-1 rounded"
+                >
+                    Eliminar
+                </button>
+            </td>
+        </tr>
+    )
+}
