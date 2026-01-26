@@ -2,9 +2,11 @@
 import { FormikProvider, useFormik } from 'formik';
 import React, { useRef, useState } from 'react';
 import { InputField } from '../components/InputField';
+import {createTodo, deleteTodo, updateTodo} from './actions'
+import { useRouter } from 'next/navigation';
 
-export default function HomePage() {
-    const [tasks, setTasks] = useState([]);
+export default function HomePage({tasks}) {
+    const router = useRouter()
     const [editingTask, setEditingTask] = useState(null);
     const inputRef = useRef(null)
 
@@ -12,28 +14,31 @@ export default function HomePage() {
         initialValues: {
             name: ''
         },
-        onSubmit(values, formikHelpers) {
-            alert('holaa')
+        async onSubmit(values, formikHelpers) {
             if (editingTask) {
-                setTasks(tasks.map(task =>
+                /*setTasks(tasks.map(task =>
                     task.id === editingTask.id ? { ...task, name: values.name } : task
-                ));
+                ));*/
+                await updateTodo(editingTask.id, values.name)
                 setEditingTask(null);
             } else {
-                setTasks([...tasks, { id: tasks.length + 1, name: values.name }]);
+                // setTasks([...tasks, { id: tasks.length + 1, name: values.name }]);
+                await createTodo(values.name)
             }
+            router.refresh()
             formikHelpers.resetForm();
         },
     });
 
     const handleEdit = (task) => {
         setEditingTask(task);
-        formik.setFieldValue('name', task.name);
+        formik.setFieldValue('name', task.title);
         inputRef.current.focus()
     };
 
-    const handleDelete = (id) => {
-        setTasks(tasks.filter(task => task.id !== id));
+    const handleDelete = async (id) => {
+        await deleteTodo(id)
+        router.refresh()
     };
 
     return (
@@ -77,7 +82,7 @@ function TaskRow({task, handleEdit, handleDelete}) {
     return (
         <tr className="border-b">
             <td className="border border-gray-300 p-2">{task.id}</td>
-            <td className="border border-gray-300 p-2">{task.name}</td>
+            <td className="border border-gray-300 p-2">{task.title}</td>
             <td className="border border-gray-300 p-2">
                 <button
                     onClick={() => handleEdit(task)}

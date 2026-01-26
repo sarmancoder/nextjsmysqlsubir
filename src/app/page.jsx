@@ -1,7 +1,10 @@
+import { getTodos } from "./actions";
 import HomePage from "./HomePage";
 
-export default function Home() {
+export default async function Home() {
+  const todos = await getTodos()
+  console.log(todos)
   return (
-    <HomePage />
+    <HomePage tasks={todos} />
   );
 }
