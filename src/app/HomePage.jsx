@@ -44,7 +44,7 @@ export default function HomePage({tasks}) {
     return (
         <div className="max-w-3xl w-full mx-auto p-4 flex flex-col gap-2">
             <header className="bg-blue-600 text-white p-4 rounded mb-4 fixed w-full top-0 left-0">
-                <h1 className="text-lg font-semibold">Gestión de Tareas</h1>
+                <h1 className="text-lg font-semibold">Gestión de Tareas actualizado</h1>
             </header>
             <main className='mt-14 flex flex-col gap-2'>
                 <FormikProvider value={formik}>
